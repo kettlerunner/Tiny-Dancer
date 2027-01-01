@@ -152,7 +152,7 @@ export function studio(boot, stage, current, view) {
     library.unshift(packet);
     await save('moves', library);
     saved();
-    toast('Saved on this computer');
+    toast('Saved on this device');
   };
   $('copy').onclick = async () => {
     const { code } = await api('encode', move());

@@ -1,4 +1,4 @@
-import { $, el, button, icon, option, fmt, api, pressed, colors, pulse, toast, save } from './ui.js';
+import { $, el, button, icon, option, fmt, api, pressed, colors, pulse, toast, save, phone } from './ui.js';
 import { makeEnsemble, makeLetterPlay, audience } from './stage.js';
 import { soundMap } from './map.js';
 import { studio } from './studio.js';
@@ -14,7 +14,8 @@ const defaults = {
 const state = { ...defaults, volume: 0.65, queue: [], ...prefs.player };
 // Keep custom venues and existing dance memories through the app rename.
 if (state.club === 'Local 404') state.club = defaults.club;
-const audio = $('audio'),
+phone?.setup();
+const audio = phone?.audio || $('audio'),
   stage = $('stage'),
   bins = new Uint8Array(1024);
 let songs = [],
@@ -71,7 +72,7 @@ function reset() {
   band.render();
 }
 function paint(time) {
-  if ((!audio.paused || sample) && !document.hidden) {
+  if ((!audio.paused || sample) && !document.hidden && (!phone || tab === 'player')) {
     const ms = time - last;
     if (!last || ms >= 1000 / 30 - 1) {
       const dt = last ? Math.min(0.09, ms / 1000) : 1 / 30;
@@ -79,10 +80,11 @@ function paint(time) {
       if (sample) {
         sampleTime += dt;
         pulse(bins, sampleTime);
-      } else ear.getByteFrequencyData(bins);
+      } else if (phone) phone.spectrum(bins);
+      else ear.getByteFrequencyData(bins);
       band.step(
         bins,
-        ctx?.sampleRate || 48000,
+        ctx?.sampleRate || phone?.rate || 48000,
         dt,
         current,
         false,
@@ -183,11 +185,12 @@ function view(next) {
     if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  phone?.panel(next);
   if (tab === 'discover') discover(true);
   if (tab === 'queue') queue();
   if (tab === 'moves') studioUI.open();
   document.querySelector('.scroll').scrollTop = 0;
-  if (matchMedia('(max-width:760px)').matches) document.querySelector('nav').scrollIntoView();
+  if (!phone && matchMedia('(max-width:760px)').matches) document.querySelector('nav').scrollIntoView();
 }
 document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => view(b.dataset.tab)));
 $('settings').onclick = () => view(tab === 'custom' ? 'library' : 'custom');
@@ -211,19 +214,22 @@ function controls() {
   pressed($('love'), current?.liked);
   for (const id of ['love', 'seek', 'previous', 'next']) $(id).disabled = !current?.id;
   $('queueButton').title = 'Play queue · ' + state.queue.length;
+  phone?.update(current, playing, icon);
 }
-function choose(t, play = false, resume = 0) {
+function choose(t, play = false, resume = 0, native = false) {
   if (!t) return;
   if (current?.id && current.id !== t.id) previous.push(current.id);
   sample = false;
   started = false;
   listen = 0;
-  audio.pause();
+  if (!native) audio.pause();
   current = t;
   state.id = t.id;
   state.position = resume;
   audio.src = 'audio/' + t.id;
-  if (resume > 0 && resume < t.duration - 1) audio.currentTime = resume;
+  if (phone) phone.select(t.id, resume);
+  else if (resume > 0 && resume < t.duration - 1) audio.currentTime = resume;
+  if (play && phone) view('player');
   $('artist').textContent = t.artist;
   $('title').textContent = t.title;
   $('duration').textContent = fmt(t.duration);
@@ -251,6 +257,7 @@ async function start() {
     controls();
     return;
   }
+  if (phone) return audio.play();
   if (!ctx) {
     ctx = new AudioContext({ latencyHint: 'interactive' });
     ear = ctx.createAnalyser();
@@ -272,7 +279,10 @@ function toggle() {
   } else if (audio.paused) start();
   else audio.pause();
 }
-$('try').onclick = toggle;
+$('try').onclick = () => {
+  if (phone) view('player');
+  toggle();
+};
 $('play').onclick = toggle;
 audio.onplay = () => {
   started = true;
@@ -552,6 +562,7 @@ async function refresh() {
   if (tab === 'discover') discover();
   if (tab === 'queue' && !busy) queue();
   $('add').disabled = $('rescan').disabled = !!busy;
+  if (phone) $('folders').disabled = !!busy;
   if (busy) scanTimer = setTimeout(poll, 900);
   else if (status.error || status.skipped || status.missing)
     toast(status.error || status.skipped + ' skipped · ' + status.missing + ' unavailable locations');
@@ -561,20 +572,29 @@ async function poll() {
   if (!status.busy || updated !== status.revision) await refresh();
   else scanTimer = setTimeout(poll, 1000);
 }
-$('add').onclick = $('firstAdd').onclick = async () => {
+$('add').onclick = $('firstAdd').onclick = async (event) => {
   if (!boot.picker) {
     toast('Start Tiny Dancer with a music folder on the command line.');
     return;
   }
-  await api('open', {});
+  await api(phone && event.currentTarget.id !== 'add' ? 'folder' : 'open', {});
   await refresh();
 };
 $('rescan').onclick = async () => {
   await api('scan', {});
   await refresh();
 };
+if (phone) $('folders').onclick = $('firstAdd').onclick;
 studioUI = studio(boot, band, () => current, view);
+if (phone) view('player');
 look();
 reset();
 await refresh();
+phone?.connect((id, seconds, queueIds) => {
+  if (!index.has(id)) return false;
+  if (queueIds) state.queue = queueIds;
+  choose(index.get(id), false, seconds, true);
+  if (tab === 'queue') queue();
+  return true;
+});
 requestAnimationFrame(paint);

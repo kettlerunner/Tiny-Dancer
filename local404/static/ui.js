@@ -59,7 +59,9 @@ export function ask(label, text) {
   d.showModal();
   return new Promise((ok) => (d.onclose = () => ok(d.returnValue === 'ok')));
 }
+export const phone = window.TinyAndroid ? (await import('./mobile.js')).phone : null;
 export async function api(path, body) {
+  if (phone) return phone.api(path, body);
   const opts =
     body === undefined
       ? {}

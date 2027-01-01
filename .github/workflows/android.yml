@@ -1,0 +1,64 @@
+name: Android soundcheck
+on:
+  push:
+    paths: ["android/**", "local404/static/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", "local404/static/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Check scripts and build both APKs
+        run: |
+          for f in android/web/*.js; do node --input-type=module --check < "$f"; done
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          python3 android/build.py
+          python3 android/build.py --test
+      - name: Exercise the stage and native player on Android 15
+        run: |
+          set -e
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
+          echo no | avdmanager create avd -n stage -k "system-images;android-35;google_apis;x86_64" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd stage -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on > /tmp/boot.log 2>&1 &
+          trap 'tail -40 /tmp/boot.log; adb logcat -d -s TinyCheck AndroidRuntime chromium | tail -100; adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          for n in {1..100}; do
+            if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          adb install android/out/Tiny-Dancer.apk
+          adb shell am start -W -n io.github.kettlerunner.tinydancer/.Main
+          sleep 5
+          adb exec-out screencap -p > home.png
+          adb install android/out/Tiny-Dancer-test.apk
+          adb shell am start -W -n io.github.kettlerunner.tinydancer.check/io.github.kettlerunner.tinydancer.Check
+          for n in {1..100}; do
+            adb logcat -d -s TinyCheck > /tmp/check.log
+            if grep -q PASS /tmp/check.log; then
+              adb exec-out screencap -p > stage.png
+              exit 0
+            fi
+            if grep -q FAIL /tmp/check.log; then break; fi
+            sleep 1
+          done
+          adb exec-out screencap -p > failure.png
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator
+          path: "*.png"
+          retention-days: 5

@@ -1,6 +1,6 @@
 # Tiny Dancer · My MP3s Have Unionized
 
-**Tiny Dancer** is a Python music player. I added an equalizer. Five people moved in.
+**Tiny Dancer** is a local music player for Android and Python desktops. I added an equalizer. Five people moved in.
 
 They call themselves **Local 404**. They have a drummer, a collective bargaining agreement, and a dog with absolutely no sense of professional boundaries.
 
@@ -11,6 +11,10 @@ They call themselves **Local 404**. They have a drummer, a collective bargaining
 Bring your own music. Only the animation is here. Every play gives the band a chance to do something different.
 
 ## Get the gig
+
+**Android** · [Take the band on the road](android/README.md). Choose songs or a folder, then lock the screen. The drummer has been issued a background work permit.
+
+**Desktop**
 
 Use Python 3.11 through 3.14. Download the [source ZIP](https://github.com/kettlerunner/Tiny-Dancer/archive/refs/heads/main.zip) and unzip it. On Windows, double-click **Start Tiny Dancer.cmd**. The first run installs the Python dependencies into a private environment beside the launcher. Windows uses the Edge WebView2 runtime.
 

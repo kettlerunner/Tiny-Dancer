@@ -15,3 +15,10 @@ dist/
 *.ogg
 .env*
 .DS_Store
+android/out/
+*.apk
+*.idsig
+*.p12
+*.jks
+*.keystore
+*.dpapi
