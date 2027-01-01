@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 import numpy as np
 
-REPO = "kettlerunner/my-mp3s-have-unionized"
+REPO = "kettlerunner/Tiny-Dancer"
 COMMUNITY = f"https://github.com/{REPO}/issues"
 INDEX = f"https://api.github.com/repos/{REPO}/issues?state=open&per_page=100"
 PREFIX = "404-DANCE:"

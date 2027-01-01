@@ -168,6 +168,15 @@ class Dance(unittest.TestCase):
         rows = [[1, 2, 1]] * 19 + [[9, 4, 4]] * 33 + [[1, 2, 1]] * 24 + [[9, 4, 4]] * 20
         self.assertEqual(fit(rows), [[1.9, 5.2], [7.6, 9.6]])
 
+    def test_download_and_exchange_use_the_same_repository(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text("utf-8")
+        home = f"https://github.com/{moves.REPO}"
+        self.assertIn(f"({home}/archive/refs/heads/main.zip)", readme)
+        self.assertIn(f"({home}/issues)", readme)
+        self.assertEqual(moves.COMMUNITY, home + "/issues")
+        self.assertEqual(urlsplit(moves.INDEX).path, f"/repos/{moves.REPO}/issues")
+        self.assertTrue(moves.compose(self.move).startswith(home + "/issues/new?"))
+
     def test_coded_remix(self):
         self.assertEqual(moves.decode(moves.encode(self.move)), self.move)
         url = moves.compose(self.move)

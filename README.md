@@ -12,7 +12,7 @@ Bring your own music. Only the animation is here. Every play gives the band a ch
 
 ## Get the gig
 
-Use Python 3.11 through 3.14. Download the [source ZIP](https://github.com/kettlerunner/my-mp3s-have-unionized/archive/refs/heads/main.zip) and unzip it. On Windows, double-click **Start Tiny Dancer.cmd**. The first run installs the Python dependencies into a private environment beside the launcher. Windows uses the Edge WebView2 runtime.
+Use Python 3.11 through 3.14. Download the [source ZIP](https://github.com/kettlerunner/Tiny-Dancer/archive/refs/heads/main.zip) and unzip it. On Windows, double-click **Start Tiny Dancer.cmd**. The first run installs the Python dependencies into a private environment beside the launcher. Windows uses the Edge WebView2 runtime.
 
 Or, from a terminal in this folder, run these commands in a virtual environment.
 
@@ -68,7 +68,7 @@ Bring your own recordings. Try *Livin’ on a Prayer*, then *Comptine d’un aut
 
 ## The move exchange
 
-**Community → Load from GitHub** reads recent [public routines](https://github.com/kettlerunner/my-mp3s-have-unionized/issues). Follow a creator locally, preview a routine, remix it, or join its public discussion. **Share** prepares an issue in your browser. Review the draft and post it yourself. Your GitHub handle, the move name, step numbers, remix credit and anything you add will be public. Only post moves you have the right to share under MIT. Please don't attach songs or album art.
+**Community → Load from GitHub** reads recent [public routines](https://github.com/kettlerunner/Tiny-Dancer/issues). Follow a creator locally, preview a routine, remix it, or join its public discussion. **Share** prepares an issue in your browser. Review the draft and post it yourself. Your GitHub handle, the move name, step numbers, remix credit and anything you add will be public. Only post moves you have the right to share under MIT. Please don't attach songs or album art.
 
 The app never asks for a GitHub token. The feed reads the latest 100 open issue entries and skips malformed submissions. Public API limits apply. You can trade codes directly with a friend without GitHub. Paste them in **Moves → Import**. Shared moves carry numbers and a name, never executable scripts.
 
