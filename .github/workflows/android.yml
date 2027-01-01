@@ -19,6 +19,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+          log-accepted-android-sdk-licenses: false
       - name: Check scripts and build both APKs
         run: |
           for f in android/web/*.js; do node --input-type=module --check < "$f"; done
@@ -28,7 +32,7 @@ jobs:
       - name: Exercise the stage and native player on Android 15
         run: |
           set -e
-          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          sudo chown "$USER" /dev/kvm
           sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
           echo no | avdmanager create avd -n stage -k "system-images;android-35;google_apis;x86_64" --device pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd stage -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on > /tmp/boot.log 2>&1 &
