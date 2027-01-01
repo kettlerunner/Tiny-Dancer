@@ -26,22 +26,31 @@ jobs:
       - name: Check scripts and build both APKs
         run: |
           for f in android/web/*.js; do node --input-type=module --check < "$f"; done
+          node android/tests/coach.mjs
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
           python3 android/build.py
           python3 android/build.py --test
-      - name: Exercise the stage and native player on Android 15
+      - name: Prepare a clean Android 15 emulator
         run: |
-          set -e
           sudo chown "$USER" /dev/kvm
           sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
           echo no | avdmanager create avd -n stage -k "system-images;android-35;google_apis;x86_64" --device pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd stage -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on > /tmp/boot.log 2>&1 &
-          trap 'tail -40 /tmp/boot.log; adb logcat -d -s TinyCheck AndroidRuntime chromium | tail -100; adb emu kill || true' EXIT
-          timeout 180 adb wait-for-device
+          df -h /tmp
+      - name: Launch the emulator
+        run: |
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd stage -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on -memory 3072 > /tmp/boot.log 2>&1 &
+          pid=$!
           for n in {1..100}; do
-            if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
+            kill -0 "$pid" || { tail -60 /tmp/boot.log; exit 1; }
+            if timeout 4 adb shell getprop sys.boot_completed | grep -q 1; then exit 0; fi
             sleep 2
           done
+          tail -60 /tmp/boot.log
+          exit 1
+      - name: Exercise the stage and native player
+        run: |
+          trap 'tail -10 /tmp/boot.log; timeout 10 adb logcat -d -s TinyCheck AndroidRuntime chromium | tail -100; timeout 10 adb emu kill || true' EXIT
           adb shell input keyevent 82
           adb install android/out/Tiny-Dancer.apk
           adb shell am start -W -n io.github.kettlerunner.tinydancer/.Main

@@ -41,7 +41,8 @@ header {height:58px}
 #demo {border:1px solid #ffffff50}
 #library .small {flex-wrap:wrap}
 #stats {margin-right:auto}
-#toast {bottom:70px}
+#toast {bottom:130px;pointer-events:none}
+[data-panel=player] #toast {bottom:62px}
 #folders,#rescan {padding-inline:5px}
 #cast input {min-width:0}
 @media (max-height:700px) {
@@ -55,7 +56,7 @@ header {height:58px}
 }
 @media (orientation:landscape) and (min-width:535px) {
  .performance {display:grid;grid-template-columns:33% minmax(0,1fr);column-gap:7%;
-   align-items:center;max-width:810px}
+   align-items:center;max-width:810px;padding-block:2px}
  .jacket {grid-row:1/5;width:min(82%,50vh);margin:auto}
  #title {font-size:22px}
  #intro {grid-column:2}

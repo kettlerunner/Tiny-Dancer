@@ -162,7 +162,7 @@ export function studio(boot, stage, current, view) {
     } catch {
       $('code').value = code;
       $('code').select();
-      toast('Press Ctrl+C to copy the selected code.');
+      toast(navigator.maxTouchPoints ? 'Touch and hold the code to copy it.' : 'Press Ctrl+C to copy the selected code.');
     }
   };
   $('import').onclick = async () => {

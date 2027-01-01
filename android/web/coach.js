@@ -62,16 +62,33 @@ export function picks(tracks, {seed, exclude, surprise}) {
   const skip = new Set([...exclude,seed]);
   const base = tracks.find(t => t.id === seed);
   if (!base) return [];
-  const recent = tracks.filter(t=>t.vec && (t.liked || t.passed)).slice(-32);
-  function distance(a,b) {
-    if (!a.vec || !b.vec) return a.genre === b.genre ? .5 : 1;
-    return Math.sqrt(a.vec.reduce((acc,x,i)=>acc+(x-b.vec[i])**2,0)/a.vec.length);
+  // Mirror local404.library.recommend, including artist diversity and negative feedback.
+  function centroid(key) {
+    const group = tracks.filter(t=>t.vec && t[key]);
+    return group[0]?.vec.map((_,i)=>group.reduce((acc,t)=>acc+t.vec[i],0)/group.length);
   }
-  return tracks.filter(t=>!skip.has(t.id) && !t.passed).map(t=>{
-    const history = recent.reduce((v,b)=>v+(b.liked?1:-1)*Math.exp(-6*distance(t,b)),0);
-    const score = (surprise ? Math.random() : -distance(t,base)) + Math.tanh(history)*.13
-        + t.liked*.05 - Math.log1p(t.plays)*.02;
-    const why = surprise ? 'Something different' : t.sound || t.genre;
-    return {id:t.id,why,score};
-  }).sort((a,b)=>b.score-a.score).slice(0,12);
+  const liked = centroid('liked'), passed = centroid('passed');
+  function near(a,b) {
+    return a && b ? Math.exp(-2.8*Math.sqrt(a.reduce((acc,x,i)=>acc+(x-b[i])**2,0))) : 0;
+  }
+  const ranked = tracks.filter(t=>!skip.has(t.id) && !t.passed).map(t=>{
+    const match = near(t.vec,base.vec);
+    const genre = t.genre===base.genre && t.genre!=='Untagged';
+    const artist = t.artist===base.artist && t.artist!=='Unknown artist';
+    const taste = .48*near(t.vec,liked) - .54*near(t.vec,passed);
+    const score = surprise ? taste+.28*!!t.vec-.48*match-.15*artist :
+      match+.15*genre+.09*artist+taste+.1*t.liked;
+    const why = surprise && t.vec && base.vec ? 'Further from this sound' :
+      match>.35 ? 'Similar sound' : taste>.12 ? 'Close to your likes' :
+      genre ? 'Same genre' : artist ? 'Same artist' : t.sound || 'In your collection';
+    return {id:t.id,why,artist:t.artist,score:score-.035*Math.min(t.plays,10)};
+  });
+  const result=[];
+  while (ranked.length && result.length<12) {
+    const best=ranked.reduce((a,b)=>b.score>a.score?b:a);
+    result.push({id:best.id,why:best.why});
+    ranked.splice(ranked.indexOf(best),1);
+    for(const row of ranked) if(row.artist===best.artist) row.score-=.32;
+  }
+  return result;
 }

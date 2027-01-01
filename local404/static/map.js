@@ -119,7 +119,7 @@ export function soundMap(select) {
       }),
     );
     $('mapHint').textContent = tracks.length
-      ? 'Drag to spin · Scroll to zoom · Pick a dot'
+      ? (navigator.maxTouchPoints ? 'Drag to spin · Pinch to zoom · Tap a dot' : 'Drag to spin · Scroll to zoom · Pick a dot')
       : 'Add music in Library to map your sound';
     paint();
   }
@@ -138,12 +138,35 @@ export function soundMap(select) {
     }
     return found?.t;
   }
+  const fingers = new Map();
+  let pinch;
+  function distance() {
+    const [a, b] = fingers.values();
+    return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+  }
   frame.onpointerdown = (e) => {
+    if (e.pointerType === 'touch') {
+      fingers.set(e.pointerId, e);
+      if (fingers.size === 2) {
+        frame.setPointerCapture(e.pointerId);
+        pinch = zoom / distance();
+        drag = null;
+        return;
+      }
+    }
     if (!e.isPrimary || e.button !== 0) return;
     frame.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY, az, tilt, id: e.pointerId };
   };
   frame.onpointermove = (e) => {
+    if (fingers.has(e.pointerId)) {
+      fingers.set(e.pointerId, e);
+      if (fingers.size >= 2) {
+        zoom = Math.max(0.45, Math.min(4, pinch * distance()));
+        paint();
+        return;
+      }
+    }
     if (!drag) {
       const t = hit(e);
       frame.title = t ? t.title + ' · ' + t.artist : '';
@@ -159,6 +182,7 @@ export function soundMap(select) {
     paint();
   };
   frame.onpointerup = (e) => {
+    fingers.delete(e.pointerId);
     if (drag?.id !== e.pointerId) return;
     if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) {
       const t = hit(e);
@@ -166,7 +190,10 @@ export function soundMap(select) {
     }
     drag = null;
   };
-  frame.onpointercancel = () => (drag = null);
+  frame.onpointercancel = (e) => {
+    fingers.delete(e.pointerId);
+    drag = null;
+  };
   frame.onwheel = (e) => {
     e.preventDefault();
     zoom = Math.max(0.45, Math.min(4, zoom * Math.exp(-e.deltaY * 0.001)));

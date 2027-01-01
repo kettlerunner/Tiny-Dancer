@@ -155,6 +155,7 @@ function setup(){
   folders.textContent='Add folder';
   $('rescan').before(folders);
   $('add').textContent='+ Files';
+  $('find').placeholder='Search music';
   $('artist').textContent='Tiny Dancer';
   $('empty').querySelector('p').textContent='Choose songs or a folder on this phone. Your music stays on your device.';
   const mini=document.createElement('div');

@@ -1,6 +1,9 @@
 package io.github.kettlerunner.tinydancer;
 
 import android.content.*;
+import android.media.session.*;
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.os.*;
 import android.net.Uri;
 import android.provider.MediaStore;
@@ -14,6 +17,8 @@ import org.json.*;
 // This activity only exists in the disposable .check build. Run on an empty emulator.
 public final class Check extends Main {
     private int step, tries;
+    private MediaController.TransportControls controls;
+    private int originalId;
     private final List<Uri> scratch=new ArrayList<>();
     public void onCreate(Bundle state){
         super.onCreate(state);
@@ -75,8 +80,32 @@ public final class Check extends Main {
                     js="document.querySelector('[data-tab=discover]').click();!!document.querySelector('#dock')";break;
                 case 8:
                     js="!!document.querySelector('#choices .track') && window.tinyBack()";break;
+                case 9:
+                    for(android.service.notification.StatusBarNotification entry:
+                            getSystemService(NotificationManager.class).getActiveNotifications()){
+                        MediaSession.Token token=entry.getNotification().extras.getParcelable(
+                                Notification.EXTRA_MEDIA_SESSION, MediaSession.Token.class);
+                        if(token!=null)controls=new MediaController(this,token).getTransportControls();
+                    }
+                    if(controls==null){again();return;}
+                    originalId=s.getInt("id");
+                    controls.pause();
+                    step++;again();return;
+                case 10:
+                    if(s.optBoolean("playing")){again();return;}
+                    controls.skipToNext();
+                    step++;again();return;
+                case 11:
+                    if(!s.optBoolean("playing") || s.optInt("id")==originalId){again();return;}
+                    js="document.querySelector('#title').textContent.includes('Second test')";break;
+                case 12:
+                    controls.skipToPrevious();
+                    step++;again();return;
+                case 13:
+                    if(!s.optBoolean("playing") || s.optInt("id")!=originalId){again();return;}
+                    js="document.querySelector('#stage').dataset.venue==='gym' && document.querySelector('#title').textContent.includes('Teenage Dirtbag')";break;
                 default:
-                    Log.i("TinyCheck","PASS picker URIs, real tags, PCM analysis, track list, stage, audio clock, pause, seek, resume, discovery, back");
+                    Log.i("TinyCheck","PASS local content URIs, PCM analysis, track list, stage, audio clock, pause, seek, resume, discovery, back and media session controls");
                     return;
             }
             screen.evaluateJavascript(js, result->{
