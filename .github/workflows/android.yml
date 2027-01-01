@@ -11,11 +11,14 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    env:
+      ANDROID_AVD_HOME: /tmp/tiny-emulator/avd
+      ANDROID_USER_HOME: /tmp/tiny-emulator
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -34,12 +37,19 @@ jobs:
         run: |
           sudo chown "$USER" /dev/kvm
           sdkmanager "system-images;android-35;google_apis;x86_64" "emulator"
-          echo no | avdmanager create avd -n stage -k "system-images;android-35;google_apis;x86_64" --device pixel_6
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n stage -p "$ANDROID_AVD_HOME/stage.avd" -k "system-images;android-35;google_apis;x86_64" --device pixel_6 --force
+          avdmanager list avd
+          test -f "$ANDROID_AVD_HOME/stage.avd/config.ini"
+          if ! test -f "$ANDROID_AVD_HOME/stage.ini"; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/stage.avd" > "$ANDROID_AVD_HOME/stage.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x stage
           df -h /tmp
       - name: Launch the emulator
         run: |
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd stage -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on -memory 3072 > /tmp/boot.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd stage -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot -accel on -memory 3072 > /tmp/boot.log 2>&1 &
           pid=$!
           for n in {1..100}; do
             kill -0 "$pid" || { tail -60 /tmp/boot.log; exit 1; }
