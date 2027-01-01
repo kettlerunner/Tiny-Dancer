@@ -267,6 +267,15 @@ header,
 #stage {
   margin: 0.54rem 0 0.5rem;
   cursor: pointer;
+  border-radius: 5px;
+}
+#songName {
+  display: block;
+  margin: .28rem 0;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: normal;
+  overflow-wrap: anywhere;
 }
 .time {
   font-variant-numeric: tabular-nums;

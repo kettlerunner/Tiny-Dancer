@@ -2,9 +2,10 @@
 
 import tempfile
 import threading
+import wave
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from local404 import moves
 from local404.library import Library
@@ -115,9 +116,49 @@ def run():
                         """() => [...document.querySelectorAll('.scroll,main,nav,.booth')].filter(x=>x.scrollWidth>x.clientWidth+2).map(x=>[x.tagName,x.clientWidth,x.scrollWidth])"""
                     )
                     assert not bad, (tab, width, bad)
+            # Two locally generated silent files. No external music, playback or artwork.
+            for name in ("Teenage Dirtbag (test)", "Unrelated song"):
+                f = Path(directory) / (name + ".wav")
+                with wave.open(str(f), "wb") as wav:
+                    wav.setparams((1, 2, 11025, 0, "NONE", "NONE"))
+                    wav.writeframes(bytes(11025 * 2 * 12))
+                lib.scan([f], False)
+            page.reload()
+            stage = page.locator("#stage")
+            expect(stage).to_have_attribute("data-venue", "gym")
+            assert page.evaluate("""async () => {
+              const {venueFor} = await import('./venues.js');
+              return [
+                {title:'Teenage Dirtbag (Live)',scene:'club'},
+                {title:'Livin’ on a Prayer',artist:'Bon Jovi'},
+                {title:'Comptine',artist:'Yann Tiersen',energy:.46},
+                {title:'United States of Whatever',artist:'Liam Lynch'},
+                {title:'Ordinary song'}, {genre:'Garage Rock'},
+                {title:'Piano Rock',genre:'Rock'}, null
+              ].map(venueFor);
+            }""") == ["club", "arena", "park", "garage", "club", "garage", "club", "club"]
+            click("#settings")
+            with page.expect_response(lambda r: r.url.endswith("/save")):
+                page.select_option("#songScene", "garage")
+            expect(stage).to_have_attribute("data-venue", "garage")
+            page.reload()
+            expect(stage).to_have_attribute("data-venue", "garage")
+            page.locator("#tracks .track").nth(1).click()
+            expect(stage).to_have_attribute("data-venue", "club")
+            expect(stage).to_have_attribute("height", "162")
+            page.locator("#tracks .track").first.click()
+            expect(stage).to_have_attribute("data-venue", "garage")
+            click("#settings")
+            page.select_option("#songScene", "")
+            expect(stage).to_have_attribute("data-venue", "gym")
+            expect(stage).to_have_attribute("height", "252")
+            page.select_option("#scene", "park")
+            expect(stage).to_have_attribute("data-venue", "park")
+            page.select_option("#scene", "auto")
+            expect(stage).to_have_attribute("data-venue", "gym")
             assert not mistakes, mistakes
             print(
-                "Passed silent stage, voting, save, import, cancel, follows, remix, preferences, 12 rotation directions and four widths"
+                "Passed stage changes, per-song memory, silent stage, voting, save, import, cancel, follows, remix, preferences, 12 rotation directions and four widths"
             )
             browser.close()
             host.shutdown()

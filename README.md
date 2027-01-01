@@ -1,16 +1,18 @@
-# My MP3s Have Unionized
+# Tiny Dancer · My MP3s Have Unionized
 
-**Local 404** is a Python music player. I added an equalizer. Five people moved in.
+**Tiny Dancer** is a Python music player. I added an equalizer. Five people moved in.
 
-They have a drummer, a collective bargaining agreement, and a dog with absolutely no sense of professional boundaries.
+They call themselves **Local 404**. They have a drummer, a collective bargaining agreement, and a dog with absolutely no sense of professional boundaries.
 
-![Five animated musicians on a green stage, a crowd and one extremely committed lighter](docs/stage.gif)
+![The band plays a high school dance under pennants and a tied scoreboard. Two guitarists face each other as hands wave in the foreground.](docs/homecoming.gif)
 
-*Live renderer. Silent soundcheck. No MP3s were harmed, uploaded, or provided with dental insurance.*
+*Wheatus, “Teenage Dirtbag.” Eight silent seconds from the player. The gym is booked until 4:04. The guitars are in detention.*
+
+Bring your own music. Only the animation is here. Every play gives the band a chance to do something different.
 
 ## Get the gig
 
-Use Python 3.11 through 3.14. Download the [source ZIP](https://github.com/kettlerunner/my-mp3s-have-unionized/archive/refs/heads/main.zip) and unzip it. On Windows, double-click **Start Local 404.cmd**. The first run installs the Python dependencies into a private environment beside the launcher. Windows uses the Edge WebView2 runtime.
+Use Python 3.11 through 3.14. Download the [source ZIP](https://github.com/kettlerunner/my-mp3s-have-unionized/archive/refs/heads/main.zip) and unzip it. On Windows, double-click **Start Tiny Dancer.cmd**. The first run installs the Python dependencies into a private environment beside the launcher. Windows uses the Edge WebView2 runtime.
 
 Or, from a terminal in this folder, run these commands in a virtual environment.
 
@@ -41,12 +43,22 @@ No music yet? Try **Library → Try the silent stage**. HR would like you to kno
 
 When the room settles down, you might get a park, a grand piano, and a dog playing fetch. When the guitars come back, look for the front row. **Someone brought a lighter.** Nobody knows how they got it past the USB port.
 
+<details>
+<summary>Exhibit B. The lighter.</summary>
+
+![Five animated musicians on a green stage, a crowd and one extremely committed lighter](docs/stage.gif)
+
+*Silent soundcheck. No MP3s were harmed, uploaded, or provided with dental insurance.*
+
+</details>
+
 ### A scientifically irresponsible listening test
 
 Bring your own recordings. Try *Livin’ on a Prayer*, then *Comptine d’un autre été, l’après-midi*, then *United States of Whatever*. On the third one click **Moves → Rehearse track**. The band studies the difference between the quieter stretches and the loud returns in your recording. Look for the shrug. The shrug took engineering.
 
 ## Make it yours
 
+- **Settings → Stage for this song** remembers your choice for this track on this device. Set **Default stage** to **Follow the music** for automatic changes. Try “Teenage Dirtbag” in the gym, “Livin’ on a Prayer” in the stadium, a gentle piano piece in the park and “United States of Whatever” in the garage. The band chooses scenery from titles, tags and acoustic cues. It stays put until the song changes. **Use default** clears an individual pick.
 - **Library** reads tags and embedded artwork, remembers the queue, and caches acoustic features. Use **Rescan** after adding or moving files. The original files are read-only. MP3, FLAC, WAV, Ogg, Opus, AAC and M4A are indexed. Actual playback depends on your web engine and codec. No DRM support.
 - **Discover** gives you a rotating 3D map. Drag right to pull the near side right. Scroll to zoom, press Home to reset and change the color dimension to compare energy, tempo, genre and sound. Pick a dot or choose a song by name. The sound groups are estimates, separate from genre tags.
 - **Give feedback** with the heart, **+** to queue, or **×** on a recommendation. A dismissal removes the pick and nudges future suggestions away from similar songs. **Library → Dismissed → Restore** reverses it. Your files remain intact.

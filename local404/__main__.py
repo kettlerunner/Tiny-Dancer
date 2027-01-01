@@ -12,7 +12,7 @@ from .server import Host
 
 def main():
     cli = argparse.ArgumentParser(
-        description="Local 404 • a tiny band for your music library"
+        description="Tiny Dancer • a tiny band for your music library"
     )
     cli.add_argument(
         "music",
@@ -46,7 +46,7 @@ def main():
             webview = None
         if webview:
             window = webview.create_window(
-                "Local 404",
+                "Tiny Dancer",
                 server.url,
                 width=1260,
                 height=856,
@@ -90,7 +90,7 @@ def main():
                         server.pick_folder = pick
                 except ImportError:
                     pass
-            print("Local 404 is running. Press Ctrl+C here when you're done.")
+            print("Tiny Dancer is running. Press Ctrl+C here when you're done.")
             if not webbrowser.open(server.url):
                 print("Open this private address locally:", server.url)
             try:

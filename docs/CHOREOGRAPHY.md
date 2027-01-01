@@ -39,9 +39,10 @@ python -m local404 --ollama-model NAME
 
 ### Change the code
 
+- [venues.js](../local404/static/venues.js) picks a setting when the track changes. Add a title or genre rule in `venueFor`, or paint another backdrop in `paintSet`. The scenery is drawn once per setting and the lights respond to the beat. Keep the bottom 54 units for the original stage, dancers and crowd. Settings for a single song take priority over the player's default.
 - [stage.js](../local404/static/stage.js) contains the cast, poses, drum and guitar handoffs, park, front row, lighter and letter climbing. Search for `function variation`, `function person` and `function cueShow`.
 - [studio.js](../local404/static/studio.js) contains the editor and local votes. [moves.py](../local404/moves.py) contains the learner, schema and public board. Replace `train` to try another model. Keep the same validated output.
 - [rehearsal.py](../local404/rehearsal.py) fits local song sections. [audio.py](../local404/audio.py) extracts acoustic features. [library.py](../local404/library.py) ranks recommendations.
 - [map.js](../local404/static/map.js) projects the sound cloud. [club.css](../local404/static/club.css) controls palette and layout.
 
-The band and its stage were adapted from an original private desktop renderer. The standalone version uses its own library and audio analysis. The silent README animation uses a synthetic spectrum. Source code, choreography and original club graphics in this repository are MIT-licensed. Your recordings belong to their respective owners.
+The band and its stage were adapted from an original private desktop renderer. The standalone version uses its own library and audio analysis. The gym GIF is a silent canvas capture during local playback. The lighter demo uses a synthetic spectrum. Neither includes audio, album art or reusable audio data. Source code, choreography and original club graphics in this repository are MIT-licensed. Your recordings belong to their respective owners.

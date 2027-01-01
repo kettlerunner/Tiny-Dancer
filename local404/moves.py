@@ -17,7 +17,7 @@ STYLES = "flamenco salsa reggae swing blues disco street rock groove".split()
 
 def validate(move):
     if not isinstance(move, dict) or set(move) != {"v", "name", "steps", "parent"}:
-        raise ValueError("Expected a Local 404 move.")
+        raise ValueError("Expected a Tiny Dancer move.")
     if type(move["v"]) is not int or move["v"] != 1:
         raise ValueError("Unsupported move version.")
     name = move["name"]
@@ -71,7 +71,7 @@ def compose(move):
                 body=(
                     credit
                     + "I made this choreography available under the project's MIT license.\n\n"
-                    "Paste this code into Local 404 → Moves to rehearse it.\n\n"
+                    "Paste this code into Tiny Dancer → Moves to rehearse it.\n\n"
                     + encode(packet)
                     + "\n"
                 ),

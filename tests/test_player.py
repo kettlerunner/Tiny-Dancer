@@ -27,6 +27,26 @@ def fixture(path):
         wav.writeframes(raw.tobytes())
 
 
+class Showcase(unittest.TestCase):
+    def test_readme_has_only_silent_stage_frames(self):
+        from PIL import Image
+
+        path = Path(__file__).resolve().parents[1] / "docs" / "homecoming.gif"
+        with Image.open(path) as animation:
+            self.assertEqual(animation.format, "GIF")
+            self.assertEqual(animation.size, (900, 168))
+            self.assertEqual(animation.info["loop"], 0)
+            self.assertEqual(animation.n_frames, 160)
+            duration = 0
+            for i in range(animation.n_frames):
+                animation.seek(i)
+                animation.load()
+                self.assertNotIn("comment", animation.info)
+                duration += animation.info["duration"]
+            self.assertEqual(duration, 8000)
+        self.assertTrue(path.read_bytes().endswith(b";"))
+
+
 class LocalMusic(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -108,14 +128,16 @@ class LocalMusic(unittest.TestCase):
         ]:
             with self.assertRaises(HTTPError) as ex:
                 get(Request(h.url + loc, headers={"Range": "bytes=9900000-"}))
-            self.assertEqual(ex.exception.code, code)
+            with ex.exception as error:
+                self.assertEqual(error.code, code)
         with self.assertRaises(HTTPError) as ex:
             get(
                 Request(
                     h.url + "rate", b"{}", headers={"Origin": "https://example.org"}
                 )
             )
-        self.assertEqual(ex.exception.code, 403)
+        with ex.exception as error:
+            self.assertEqual(error.code, 403)
         with get(
             Request(
                 h.url + "rate",
@@ -125,8 +147,9 @@ class LocalMusic(unittest.TestCase):
         ) as r:
             self.assertEqual(r.status, 200)
         self.assertEqual(self.lib.songs()[0]["liked"], 1)
-        with self.assertRaises(HTTPError):
+        with self.assertRaises(HTTPError) as ex:
             get(h.origin + "/songs")
+        ex.exception.close()
 
     def test_partial_reads(self):
         self.assertEqual(byte_range("bytes=-20", 30), (10, 30))

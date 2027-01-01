@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "local404-player"
-version = "0.1.0"
+version = "0.2.0"
 description = "A local music player with a mildly insubordinate dance troupe."
 readme = "README.md"
 requires-python = ">=3.11"

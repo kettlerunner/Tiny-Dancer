@@ -6,12 +6,14 @@ import { studio } from './studio.js';
 const boot = await api('boot'),
   prefs = boot.prefs;
 const defaults = {
-  club: 'Local 404',
+  club: 'Tiny Dancer',
   palette: 'pine',
   scene: 'auto',
   motion: matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 const state = { ...defaults, volume: 0.65, queue: [], ...prefs.player };
+// Keep custom venues and existing dance memories through the app rename.
+if (state.club === 'Local 404') state.club = defaults.club;
 const audio = $('audio'),
   stage = $('stage'),
   bins = new Uint8Array(1024);
@@ -59,7 +61,11 @@ function names() {
   band.cast.forEach((a, i) => Object.assign(a, (state.people || original)[i]));
 }
 function reset() {
-  if (current) Object.assign(current, { scene: state.scene, seconds: current.duration });
+  const override = current?.id && state.settingsBySong?.[current.id];
+  $('songScene').disabled = !current?.id;
+  $('songScene').value = override || '';
+  $('songName').textContent = current?.id ? current.title : 'Choose a song first';
+  if (current) Object.assign(current, { scene: override || state.scene, seconds: current.duration });
   band.reset(current);
   names();
   band.render();
@@ -140,6 +146,14 @@ $('palette').onchange = (e) => {
 };
 $('scene').onchange = (e) => {
   state.scene = e.target.value;
+  if (!state.settingsBySong?.[current?.id]) reset();
+  store();
+};
+$('songScene').onchange = (e) => {
+  if (!current?.id) return;
+  state.settingsBySong ??= {};
+  if (e.target.value) state.settingsBySong[current.id] = e.target.value;
+  else delete state.settingsBySong[current.id];
   reset();
   store();
 };
@@ -156,6 +170,7 @@ $('venue').onchange = (e) => {
 $('defaults').onclick = () => {
   Object.assign(state, defaults);
   delete state.people;
+  delete state.settingsBySong;
   look();
   reset();
   store();
@@ -548,7 +563,7 @@ async function poll() {
 }
 $('add').onclick = $('firstAdd').onclick = async () => {
   if (!boot.picker) {
-    toast('Start Local 404 with a music folder on the command line.');
+    toast('Start Tiny Dancer with a music folder on the command line.');
     return;
   }
   await api('open', {});

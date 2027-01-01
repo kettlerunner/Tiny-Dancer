@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Local 404</title>
+    <title>Tiny Dancer</title>
     <link rel="stylesheet" href="club.css" />
     <link rel="icon" href="sleeve.svg" />
   </head>
@@ -11,7 +11,7 @@
     <main>
       <section class="booth" aria-label="Music player">
         <header>
-          <div class="brand"><i class="badge"></i><b id="club">Local 404</b></div>
+          <div class="brand"><i class="badge"></i><b id="club">Tiny Dancer</b></div>
           <button
             id="settings"
             title="Customize your club"
@@ -213,12 +213,26 @@
               </select></label
             >
             <label
-              >Stage setting<select id="scene">
+              >Default stage<select id="scene">
                 <option value="auto">Follow the music</option>
+                <option value="gym">High school dance</option>
+                <option value="garage">Garage rehearsal</option>
+                <option value="arena">Stadium lights</option>
                 <option value="park">Afternoon in the park</option>
                 <option value="club">Concert</option>
               </select></label
             >
+            <label>Stage for this song
+              <span id="songName"></span>
+              <select id="songScene" disabled>
+                <option value="">Use default</option>
+                <option value="gym">High school dance</option>
+                <option value="garage">Garage rehearsal</option>
+                <option value="arena">Stadium lights</option>
+                <option value="park">Afternoon in the park</option>
+                <option value="club">Concert</option>
+              </select>
+            </label>
             <label class="check"><input type="checkbox" id="motion" />Reduce motion</label>
             <h2>Meet the band</h2>
             <p>

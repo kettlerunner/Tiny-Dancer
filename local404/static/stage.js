@@ -1,4 +1,5 @@
 // Local 404 · original canvas performance, MIT. See docs/CHOREOGRAPHY.md.
+import { makeSet, venueFor } from './venues.js';
 function makeSoloEar() {
   let score = 0,
     roll = 0,
@@ -168,17 +169,6 @@ function makeSoloEar() {
 }
 
 // Lightweight estimates. No pretrained weights or private recording features.
-function afternoonFor(t) {
-  if (!t) return false;
-  if (t.scene && t.scene !== 'auto') return t.scene === 'park';
-  return (
-    /piano|nocturne|pianist|comptine|ludovico einaudi|yann tiersen/i.test(
-      [t.title, t.artist, t.genre].join(' '),
-    ) &&
-    !/rock|metal|punk/i.test(t.genre || '') &&
-    (t.energy ?? 0) < 0.65
-  );
-}
 function makeVoiceEar(keys = false) {
   let tail = 0,
     level = 0,
@@ -208,6 +198,7 @@ function makeVoiceEar(keys = false) {
 }
 
 export function makeEnsemble(canvas, random = Math.random, letters = null, options = {}) {
+  const scenery = makeSet(canvas);
   const feedbackID = () => (options.storage ? 'local404' : '');
   const localStorage = options.storage,
     sessionStorage = options.storage,
@@ -2666,8 +2657,10 @@ export function makeEnsemble(canvas, random = Math.random, letters = null, optio
     bars.fill(0);
     raw.fill(0);
     trailTop = 0;
-    vigil = concert(t);
-    park = !vigil && afternoonFor(t);
+    const room = venueFor(t);
+    scenery.reset(room);
+    park = room === 'park';
+    vigil = park ? null : concert(t);
     newTake(t);
     settlePark(park);
     letters?.reset(opening);
@@ -2687,7 +2680,7 @@ export function makeEnsemble(canvas, random = Math.random, letters = null, optio
     clearFloor();
     clearHouse();
     beginArc(t);
-    crew = /^(?:the )?beastie boys$/i.test((t?.artist || t?.album_artist || '').trim());
+    crew = !park && /^(?:the )?beastie boys$/i.test((t?.artist || t?.album_artist || '').trim());
     if (crew) {
       hipHop = true;
       park = false;
@@ -2755,7 +2748,7 @@ export function makeEnsemble(canvas, random = Math.random, letters = null, optio
     slowBias = /\b(ballad|waltz|slow dance|adagio|lullaby|slow jam)\b/i.test(
       [t?.title, t?.genre].join(' '),
     );
-    boat = /\bmy heart will go on\b/i.test(t?.title || '');
+    boat = room === 'club' && /\bmy heart will go on\b/i.test(t?.title || '');
     if (boat) {
       park = false;
       slowBias = true;
@@ -5559,8 +5552,7 @@ export function makeEnsemble(canvas, random = Math.random, letters = null, optio
   function render() {
     if (!ctx) return;
     ctx.save();
-    ctx.setTransform(canvas.width / 450, 0, 0, canvas.height / 54, 0, 0);
-    ctx.clearRect(0, 0, 450, 54);
+    scenery.draw(ctx, elapsed, max(footPulse, pulse), visible * energy);
     ctx.lineCap = ctx.lineJoin = 'round';
     footlights();
     backline();
@@ -5910,7 +5902,7 @@ export function makeLetterPlay(pane, stage) {
       extra,
       low,
       scale,
-      floor,
+      floor: floor + base.height - 54 * base.width / 450,
       ratio: base.width / 450,
       dx: base.left - frame.left,
       node,
