@@ -64,8 +64,18 @@ jobs:
           adb shell input keyevent 82
           adb install android/out/Tiny-Dancer.apk
           adb shell am start -W -n io.github.kettlerunner.tinydancer/.Main
-          sleep 5
-          adb exec-out screencap -p > home.png
+          # Check the ordinary launcher in the non-test APK independently of Check.
+          for n in {1..12}; do
+            sleep 2
+            timeout 10 adb shell uiautomator dump --compressed /sdcard/home.xml || true
+            adb exec-out cat /sdcard/home.xml > /tmp/home.xml || true
+            adb exec-out screencap -p > home.png
+            if grep -q "Choose music" /tmp/home.xml && grep -q "Silent demo" /tmp/home.xml; then break; fi
+          done
+          grep -q "Choose music" /tmp/home.xml
+          grep -q "Silent demo" /tmp/home.xml
+          test "$(wc -c < home.png)" -gt 40000
+          adb shell input keyevent 3
           adb install android/out/Tiny-Dancer-test.apk
           adb shell am start -W -n io.github.kettlerunner.tinydancer.check/io.github.kettlerunner.tinydancer.Check
           for n in {1..100}; do

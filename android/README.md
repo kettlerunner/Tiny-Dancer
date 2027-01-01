@@ -2,6 +2,10 @@
 
 The entire band now fits in one pocket. The dog still requires two seats.
 
+[Download Tiny Dancer for Android](https://github.com/kettlerunner/Tiny-Dancer/releases/download/android-v0.3.0/Tiny-Dancer-0.3.0.apk) · [Release notes and checksum](https://github.com/kettlerunner/Tiny-Dancer/releases/tag/android-v0.3.0)
+
+This is a signed preview for direct installation. Open the APK on your phone, review the Android prompts and choose **Install**. The app is free and includes no music.
+
 Use a phone running Android 8 or newer with a current Android System WebView. **Choose music** opens the system picker for one or more songs. Use **Library → Add folder** for a local collection. Choose a folder containing audio, then give the phone time to analyze the tracks. Use **Rescan** if you change the files. Android's codecs and document providers determine which files can play. Try **Silent demo** without adding tracks.
 
 - **Player** has the live stage, artwork, queue, repeat, shuffle and settings. Tap a dancer to cheer. Android media controls handle background playback.
