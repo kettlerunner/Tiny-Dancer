@@ -1,0 +1,17 @@
+__pycache__/
+.venv/
+*.egg-info/
+.ruff_cache/
+build/
+dist/
+*.sqlite*
+*.db
+*.log
+*.mp3
+*.flac
+*.wav
+*.m4a
+*.opus
+*.ogg
+.env*
+.DS_Store

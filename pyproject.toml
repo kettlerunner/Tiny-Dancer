@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local404-player"
+version = "0.1.0"
+description = "A local music player with a mildly insubordinate dance troupe."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["av>=16,<19", "numpy>=1.26", "mutagen>=1.47", "Pillow>=10", "pywebview>=6.2.1; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+window = ["pywebview>=6.2.1"]
+[project.scripts]
+local404 = "local404.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["local404*"]
+[tool.setuptools.package-data]
+local404 = ["static/*.js", "static/*.css", "static/*.html", "static/*.svg"]

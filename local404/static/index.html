@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local 404</title>
+    <link rel="stylesheet" href="club.css" />
+    <link rel="icon" href="sleeve.svg" />
+  </head>
+  <body>
+    <main>
+      <section class="booth" aria-label="Music player">
+        <header>
+          <div class="brand"><i class="badge"></i><b id="club">Local 404</b></div>
+          <button
+            id="settings"
+            title="Customize your club"
+            aria-label="Settings"
+            data-icon="tune"
+          ></button>
+        </header>
+        <div class="performance">
+          <div class="jacket">
+            <div id="record"><img alt="" src="sleeve.svg" /></div>
+            <img id="cover" src="sleeve.svg" alt="Album sleeve" />
+          </div>
+          <div id="marquee">
+            <div id="byline">
+              <span id="status">Soundcheck</span> · <span id="artist">Local 404</span>
+            </div>
+            <h2 id="title">Meet the band</h2>
+            <canvas id="stage" width="1350" height="162"></canvas>
+          </div>
+          <div class="time">
+            <span id="elapsed">0:00</span
+            ><input aria-label="Seek" type="range" id="seek" max="1" step=".1" value="0" /><span
+              id="duration"
+              >0:00</span
+            >
+          </div>
+          <div id="transport">
+            <button id="shuffle" aria-label="Shuffle" title="Shuffle" data-icon="shuffle"></button>
+            <button id="previous" aria-label="Previous track" data-icon="prev"></button>
+            <button id="play" aria-label="Play" data-icon="play"></button>
+            <button id="next" aria-label="Next track" data-icon="next"></button>
+            <button
+              id="repeat"
+              aria-label="Repeat track"
+              title="Repeat track"
+              data-icon="repeat"
+            ></button>
+          </div>
+          <div class="footer">
+            <button
+              id="love"
+              title="Like this song"
+              aria-label="Like this song"
+              data-icon="heart"
+            ></button>
+            <button id="mute" title="Mute" aria-label="Mute" data-icon="volume"></button
+            ><input type="range" min="0" max="1" step=".01" id="volume" value=".65" aria-label="Volume" />
+            <button id="queueButton" aria-label="Play queue" title="Play queue" data-icon="list"></button>
+          </div>
+        </div>
+      </section>
+      <section class="crate" aria-label="Collection">
+        <nav>
+          <button data-tab="library" class="chosen">Library</button
+          ><button data-tab="discover">Discover</button><button data-tab="moves">Moves</button
+          ><button data-tab="clubhouse">Community</button>
+        </nav>
+        <div class="scroll">
+          <section id="library">
+            <div class="row">
+              <h1>Your library</h1>
+              <button id="add" class="pill">+ Add music</button>
+            </div>
+            <div class="search">
+              <input
+                id="find"
+                type="search"
+                aria-label="Search your music"
+                placeholder="Search tracks, artists or albums"
+              /><select aria-label="Filter music" id="filter">
+                <option value="">All tracks</option>
+              </select>
+            </div>
+            <div class="row small">
+              <span id="stats" role="status"></span><button id="rescan">Rescan</button>
+            </div>
+            <div id="empty" hidden>
+              <img src="sleeve.svg" alt="" />
+              <h2>Five dancers. Zero records.</h2>
+              <p>Pick a music folder to give them a job. Your files stay on this computer.</p>
+              <button class="pill" id="firstAdd">Choose a folder</button
+              ><button id="try">Try the silent stage →</button>
+            </div>
+            <div id="tracks"></div>
+            <button id="more" hidden>Show more</button>
+          </section>
+          <section id="discover" hidden>
+            <div class="row">
+              <h1>Sound map</h1>
+              <select id="dimension" aria-label="Colour dots by">
+                <option value="sound">Sound</option>
+                <option value="energy">Energy</option>
+                <option value="bpm">Tempo</option>
+                <option value="genre">Genre</option>
+              </select>
+            </div>
+            <div id="space">
+              <canvas
+                id="map"
+                tabindex="0"
+                aria-label="3D sound map. Drag to rotate or use arrows. Tab to the track picker below."
+              ></canvas
+              ><span id="mapHint">Drag to spin · Select a point to explore</span>
+            </div>
+            <div id="key"></div>
+            <div class="row">
+              <select id="seed" aria-label="Find music similar to"></select
+              ><button class="pill" id="playSeed">Play</button>
+            </div>
+            <div class="row picks">
+              <h2>Next up for you</h2>
+              <button id="wild">Surprise me</button>
+            </div>
+            <div id="choices"></div>
+            <button id="undo" hidden>Undo dismissal</button>
+          </section>
+          <section id="moves" hidden>
+            <div class="row">
+              <h1>Dance studio</h1>
+              <button id="rehearse" class="pill">Rehearse track</button>
+            </div>
+            <p id="training"></p>
+            <div class="mini">
+              <canvas id="preview" width="1350" height="162" aria-label="Silent dance preview"></canvas
+              ><button id="previewPlay">Pause preview</button>
+            </div>
+            <div class="row form">
+              <input
+                id="moveName"
+                aria-label="Move name"
+                maxlength="40"
+                value="The Mandatory Fun"
+              /><select id="performer" aria-label="Performer">
+                <option value="-1">All five</option>
+              </select>
+            </div>
+            <div id="sequence" class="row"></div>
+            <div class="three">
+              <label>Footwork<select id="feet"></select></label
+              ><label>Arms<select id="hands"></select></label
+              ><label>Timing<select id="timing"></select></label>
+            </div>
+            <div class="row wrap">
+              <button class="pill" id="perform">Try on stage</button><button id="keep">Save move</button
+              ><button id="copy">Copy code</button><button id="share">Share ↗</button>
+            </div>
+            <div class="rule"></div>
+            <div class="row wrap">
+              <h2>Coach the band</h2>
+              <button id="coach">Learn a mix</button><button id="guest" hidden>Guest coach</button>
+            </div>
+            <p id="examples"></p>
+            <div class="row wrap">
+              <button id="approve">More like this</button><button id="reject">Less like this</button
+              ><button id="resetLearn">Reset training</button>
+            </div>
+            <h2>My moves</h2>
+            <div id="saved"></div>
+            <div class="row">
+              <input id="code" aria-label="Dance code" placeholder="Paste a 404-DANCE code" /><button
+                id="import"
+              >
+                Import
+              </button>
+            </div>
+          </section>
+          <section id="clubhouse" hidden>
+            <h1>Move exchange</h1>
+            <p>
+              Borrow a routine, let the band try it, then give the inventor some credit. Your song
+              collection stays private.
+            </p>
+            <div class="row wrap">
+              <button id="board" class="pill">Load from GitHub</button
+              ><button id="following">Following</button><button id="browse">Discussions ↗</button>
+            </div>
+            <p id="network" role="status">
+              Offline until you choose to connect. Viewing uses GitHub’s public API. To post, react or
+              comment, sign in on GitHub.
+            </p>
+            <div id="feed"></div>
+          </section>
+          <section id="queue" hidden>
+            <div class="row">
+              <h1>Play queue</h1>
+              <button id="clear">Clear queue</button>
+            </div>
+            <p>Queued tracks play before the rest of the library.</p>
+            <div id="upnext"></div>
+          </section>
+          <section id="custom" hidden>
+            <h1>Make it yours</h1>
+            <label>Venue name<input id="venue" maxlength="24" /></label>
+            <label
+              >House lights<select id="palette">
+                <option value="pine">Pine & brass</option>
+                <option value="wine">Cabernet</option>
+                <option value="blue">Midnight blue</option>
+              </select></label
+            >
+            <label
+              >Stage setting<select id="scene">
+                <option value="auto">Follow the music</option>
+                <option value="park">Afternoon in the park</option>
+                <option value="club">Concert</option>
+              </select></label
+            >
+            <label class="check"><input type="checkbox" id="motion" />Reduce motion</label>
+            <h2>Meet the band</h2>
+            <p>
+              Rename the cast and set how eagerly each one dances. Click a dancer during a performance to
+              cheer.
+            </p>
+            <div id="cast"></div>
+            <button class="pill" id="defaults">Restore appearance</button>
+          </section>
+        </div>
+      </section>
+    </main>
+    <dialog id="confirm">
+      <h2></h2>
+      <p></p>
+      <form method="dialog">
+        <button value="cancel">Cancel</button><button value="ok" class="pill">Continue</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <audio id="audio" preload="metadata"></audio>
+    <script type="module" src="club.js"></script>
+  </body>
+</html>

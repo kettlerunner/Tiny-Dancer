@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+<defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#191f1a" opacity=".14"/></pattern></defs>
+<path fill="#e9cc90" d="M0 0H500V500H0Z"/><path fill="#ce5737" d="M0 0H500V202L0 370Z"/>
+<g fill="#182b25"><path d="M-8 470L523 290V515H-8Z"/>
+<circle cx="265" cy="243" r="166"/></g>
+<g stroke="#fbdf9d" fill="none" opacity=".54"><circle cx="265" cy="243" r="150"/>
+<circle cx="265" cy="243" r="145"/><circle cx="265" cy="243" r="139"/><circle cx="265" cy="243" r="119"/>
+<circle cx="265" cy="243" r="114"/><circle cx="265" cy="243" r="96"/><circle cx="265" cy="243" r="91"/></g>
+<circle cx="265" cy="243" r="62" fill="#d95634"/><circle cx="265" cy="243" r="8" fill="#fee5a9"/>
+<path d="M80 178l9 45 47 6-47 10-9 45-8-45-47-10 47-6ZM431 85l5 29 32 6-32 5-5 29-7-29-31-5 31-6Z" fill="#fff2c7"/>
+<path fill="url(#dots)" d="M0 0H500V500H0Z"/>
+<g font-family="Georgia,serif" fill="#fff2c7" font-weight="bold"><text x="24" y="76" font-size="74" letter-spacing="-5">Local 404</text></g>
+<text x="472" y="473" text-anchor="end" font-family="monospace" font-size="16" letter-spacing="5" fill="#fff2c7">STEREO</text>
+</svg>
